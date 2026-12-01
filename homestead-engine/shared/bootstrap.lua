@@ -1,4 +1,4 @@
-HH = { version = '0.1.3', Server = {}, Client = {} }
+HH = { version = '0.2.0', Server = {}, Client = {} }
 -- Runs in the content resource's own Lua environment, preserving RSG ownership and KVP namespace.
 HH.resource = GetCurrentResourceName()
 HH.event = HH.resource .. ':hh:'
@@ -13,8 +13,9 @@ function HH.validate(def)
     for i, stage in ipairs(def.stages) do
         assert(type(stage.objective) == 'string' and not ids[stage.objective], 'invalid or duplicate objective')
         ids[stage.objective] = true
+        assert(def.graph or (stage.required~=false and stage.after==nil),'optional/dependent objectives require graph mode')
         assert(not stage.participation or stage.participation=='any' or stage.participation=='all' or stage.participation=='together', 'invalid participation')
-        assert(stage.at and (stage.kind == 'investigate' or stage.kind == 'dialogue' or stage.kind == 'encounter'), 'unsupported stage kind')
+        assert(stage.at and (stage.kind == 'investigate' or stage.kind == 'dialogue' or stage.kind == 'encounter' or (def.graph and stage.kind=='discover')), 'unsupported stage kind')
         if stage.search then assert(stage.search.center and type(stage.search.radius)=='number' and stage.search.radius>0, 'invalid search area') end
         if stage.kind == 'encounter' then
             assert((stage.participation or 'any')=='any' and type(stage.enemies)=='table' and #stage.enemies>0 and #stage.enemies<=8, 'invalid shared encounter')
@@ -23,5 +24,6 @@ function HH.validate(def)
         if stage.kind == 'investigate' then assert(stage.prop and stage.prop.model and stage.prop.at, 'missing prop') end
         assert(type(stage.label) == 'string', 'missing objective label')
     end
+    if def.graph then HH.Objectives.validate(def) end
     return def
 end

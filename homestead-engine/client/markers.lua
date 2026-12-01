@@ -7,6 +7,9 @@ function M.update(m)
     M.clear(m)
     if m.stage<0 then return end
     local d=m.def; local s=d.stages[m.stage+1]
+    if d.graph then
+        s=nil; for i,obj in ipairs(d.stages) do if obj.required~=false and HH.Objectives.open(d,m,i) then s=obj; break end end
+    end
     local a,label
     if s then a=s.at; label=s.marker or s.label else a=d.finish; label=d.finishMarker or 'Return to quest giver' end
     if s and s.search then

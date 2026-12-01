@@ -15,7 +15,7 @@ lua5.4 tests/encounters.lua "/path/to/rsg-npcdialog"
 
 Use lua instead if that executable is Lua 5.4. Parse each Lua source with luac -p (one file per invocation). The tests simulate server events, quest API and network entities, and invoke the actual RSG validator. Do not run them as RedM resources.
 
-The import baseline covers shared acceptance, independent actions, outsider rejection, offline sync/payout, repeated sync, all/together checks, marker distribution, encounter registration and deduplication, zero server health regression, and offset search markers. These are targeted mocks, not comprehensive integration tests.
+The regression suite covers shared acceptance, independent actions, outsider rejection, offline sync/payout, repeated sync, all/together checks, marker distribution, encounter registration and deduplication, zero server health regression, and offset search markers. 0.2.0 additionally exercises graph discovery, dependency rejection, parallel optional/recovery objectives, zero/partial/full outcomes, independent turn-in, offline payout, persistent confirmed slots, missing enemy retry, cancellation after completion and client HUD/fallback state. Both scripts passed locally under Lua 5.4 with the supplied RSG 3.1.1 validator. These are targeted mocks, not comprehensive integration tests; real NUI, native combat, networking and DB/KVP behavior remain to be verified in RedM.
 
 ## Live checklist
 
@@ -27,7 +27,7 @@ The import baseline covers shared acceptance, independent actions, outsider reje
 - Test restart/disconnect during a mission; document recovery behavior.
 - Test one deliberate failure (missing prop, missing enemy, partner offline), plus regression of previously working quests.
 
-For 0.2.0 also test the payroll route without combat, partial and full combat, missing/unregistered enemy, parallel objectives, partner at a different location, correct optional counter/hand-in and outcome dialogue. Verify the journal really allows completion with incomplete optional goals. If native RSG cannot display them, use a clear separate presentation rather than falsifying completion.
+For 0.2.0 test the payroll route without combat, partial and full combat, missing/unregistered enemy, parallel objectives, partner at a different location, correct optional counter/hand-in and outcome dialogue. The v2 quest has a new ID so the old completed v1 does not block the first new playtest. Use isolated fixtures for repeated outcomes; do not delete live progress. The required journal must become ready with incomplete optional goals. Check the separate HUD (toggle /hhobjectives), its position relative to other UI, and /hhrecover near the supplies if the model fails. Confirm the search circle remains until recovery and the only exact marker afterwards is Amos.
 
 ## Reporting
 

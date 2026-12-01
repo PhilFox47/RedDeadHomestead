@@ -42,13 +42,13 @@ local function spawn(id,p,spec)
     local net=NetworkGetNetworkIdFromEntity(ped); assert(net and net>0,'missing enemy network id')
     return net
 end
-RegisterNetEvent(HH.event..'encounterSpawn',function(id,index,token)
+RegisterNetEvent(HH.event..'encounterSpawn',function(id,index,token,indices)
     local m=missions[id]; local stage=m and m.def.stages[index]
     if not stage or stage.kind~='encounter' or pending[id] then return end
     local p={token=token,peds={},ids={}}; pending[id]=p
     CreateThread(function()
         local ok,err=pcall(function()
-            for i,spec in ipairs(stage.enemies) do p.ids[i]=spawn(id,p,spec) end
+            for i,slot in ipairs(indices or {}) do p.ids[i]=spawn(id,p,stage.enemies[slot]) end
             -- Wait for replication; retry registration until server acknowledges.
             local deadline=GetGameTimer()+12000
             repeat check(id,p); TriggerServerEvent(HH.event..'encounterRegister',id,index,token,p.ids); Wait(1000)

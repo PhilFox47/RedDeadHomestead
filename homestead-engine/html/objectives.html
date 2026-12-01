@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><style>
+body{margin:0;background:transparent;color:#fff;font:17px Georgia,serif;text-shadow:1px 2px 3px #000;pointer-events:none}#panel{position:absolute;right:3vw;top:20vh;max-width:28vw;text-align:right}.quest{margin:12px 0;padding:8px 14px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.72));border-right:2px solid #d6b36a}.title{font-size:13px;color:#e4c487;text-transform:uppercase;letter-spacing:1px}.done{color:#c6dab0}
+</style><div id="panel"></div><script>
+const panel=document.getElementById('panel');window.addEventListener('message',e=>{const d=e.data;if(d?.type!=='hhObjectives')return;panel.replaceChildren();for(const row of (Array.isArray(d.rows)?d.rows:[])){const box=document.createElement('div');box.className='quest';const title=document.createElement('div');title.className='title';title.textContent=row.title+' · Optional';const label=document.createElement('div');if(row.count>=row.total)label.className='done';label.textContent=`${row.label} (${row.count}/${row.total})`;box.append(title,label);panel.append(box);}});
+</script></html>
