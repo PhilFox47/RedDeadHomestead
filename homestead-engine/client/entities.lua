@@ -36,9 +36,9 @@ function E.create(m,p,index)
         FreezeEntityPosition(p.object,true)
         if p.def.decorative then return end
         exports['rsg-target']:addLocalEntity(p.object,{{name=p.target,icon='fa-solid fa-magnifying-glass',label=p.def.interaction or 'Investigate',distance=4.0,
-            canInteract=function() return m.stage==index-1 end,
+            canInteract=function() return m.stage>=0 and HH.Objectives.open(m.def,m,index) end,
             onSelect=function() TriggerServerEvent(HH.event..'inspect',m.def.id,index) end}})
     end)
     SetModelAsNoLongerNeeded(hash); p.spawning=false
-    if not ok then p.failed=true; E.clear(p); HH.log('Prop spawn: '..tostring(err)) end
+    if not ok then p.failed=true; p.retryAt=GetGameTimer()+10000; E.clear(p); HH.log('Prop spawn: '..tostring(err)); if m.def.stages[index].fallback and not p.warned then p.warned=true; TriggerEvent('RSGCore:Client:Notify',{title=m.def.title,description='If the quest object is missing, stand near its location and use /hhrecover.',type='inform',duration=7000}) end end
 end

@@ -51,7 +51,7 @@ ensure homestead-engine
 ensure homestead-strawberry
 ```
 
-Look for successful mission registrations for A Late Wagon and The Missing Payroll (engine 0.1.3 for this baseline). Existing posse membership, RSG journal state and completed quests should remain intact when KVP/database and resource names are unchanged. No SQL import or new enrollment is required for an existing posse.
+Look for successful mission registrations for A Late Wagon and The Missing Payroll (engine 0.2.0). Existing posse and A Late Wagon state remain compatible when KVP/database and resource names are unchanged. Payroll v2 intentionally has a new test quest ID/key; its v1 data is not deleted or migrated and the old definition is no longer registered. No SQL import or new enrollment is required for an existing posse.
 
 ## Future updates
 
@@ -83,4 +83,6 @@ Use the actual server IDs shown by the first command. Membership is fixed for th
 - /hhpos: current coordinates and heading in F8.
 - /hhwagonstatus: A Late Wagon journal / membership / stage.
 - /hhpayrollstatus: The Missing Payroll journal / membership / stage.
+- /hhobjectives: toggle the passive optional-objective HUD.
+- /hhrecover: alternate recovery interaction near a missing quest prop, only for objectives with fallback enabled; position and progress are still validated server-side.
 - F8 and txAdmin: inspect errors before restarting or deleting state.

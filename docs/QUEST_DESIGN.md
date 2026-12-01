@@ -63,7 +63,7 @@ Before implementation, define:
 - Entity spawn/cleanup rules and what persists across disconnects/restarts.
 - Solo, separated coop and together playtest cases, including technical failures.
 
-## 8. Reference redesign: The Missing Payroll (planned for 0.2.0)
+## 8. Reference implementation: The Missing Payroll (0.2.0)
 
 ```text
 Find the camp (required; search area, no exact marker)
@@ -79,4 +79,4 @@ Find the camp (required; search area, no exact marker)
 
 Camp discovery is independent of combat and unlocks both the optional bandit counter and the ledger interaction. Recovering the ledger unlocks return, even if no enemy spawned. Combat may remain active until hand-in. Amos reacts to the confirmed count; do not claim survivors died or escaped if their status is unknown. The core reward is the same ($18 per member).
 
-This is a design target, not an available feature in 0.1.3. Implement the reusable objective model and RSG journal integration before claiming that it works. See the [roadmap](ROADMAP.md).
+Implemented in 0.2.0 with required discovery and recovery in the native RSG journal, optional combat in a separate HUD, and a return/turn-in phase at Amos. The quest keeps the original search area and $18 reward. Confirmed kills are saved individually, including across encounter retries. Dialogue reacts to the frozen confirmed outcome after hand-in. Live verification is still pending; see [testing](TESTING.md).

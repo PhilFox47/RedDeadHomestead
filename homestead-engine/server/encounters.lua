@@ -1,5 +1,5 @@
 -- Shared, single-spawn encounters. The network owner reports each actual death; the server validates and deduplicates it.
-local S,P=HH.Server,HH.Server.Coop
+local S,P,O=HH.Server,HH.Server.Coop,HH.Objectives
 local E={}; S.Encounters=E
 local serial=0
 local function entity(id)
@@ -27,26 +27,29 @@ end
 local function launch(m,i,src)
     serial=serial+1
     local e={index=i,token=serial,tag=HH.resource..':'..m.def.id..':'..serial,host=src,bucket=GetPlayerRoutingBucket(src),deadline=os.time()+55,slots={}}
+    e.indices={}
+    for slot in ipairs(m.def.stages[i].enemies) do if not m.def.graph or not O.killed(m.def,m.run,i,slot) then e.indices[#e.indices+1]=slot end end
+    if #e.indices==0 then return end
     m.encounter=e
-    TriggerClientEvent(HH.event..'encounterSpawn',src,m.def.id,i,e.token)
+    TriggerClientEvent(HH.event..'encounterSpawn',src,m.def.id,i,e.token,e.indices)
 end
 RegisterNetEvent(HH.event..'encounterRegister',function(id,index,token,ids)
     local src=source; local m=type(id)=='string' and S.missions[id]; local e=m and m.encounter
-    if not e or e.host~=src or e.token~=token or e.index~=index or not m.registered or not m.run or m.run.finished or m.run.stage~=index-1 or not P.member(m,src) then return end
+    if not e or e.host~=src or e.token~=token or e.index~=index or not m.registered or not m.run or m.run.finished or not O.open(m.def,m.run,index) or not P.member(m,src) then return end
     if e.registered then TriggerClientEvent(HH.event..'encounterAck',src,id,token); return end
     local stage=m.def.stages[index]
-    if type(ids)~='table' or #ids~=#stage.enemies or not P.near(src,stage.at,(stage.spawnRadius or 100)+20,true) or GetPlayerRoutingBucket(src)~=e.bucket then return end
+    if type(ids)~='table' or #ids~=#e.indices or not P.near(src,stage.at,(stage.spawnRadius or 100)+20,true) or GetPlayerRoutingBucket(src)~=e.bucket then return end
     local slots,seen={},{}
     for i,net in ipairs(ids) do
         if type(net)~='number' or net%1~=0 or net<=0 or seen[net] then return end
         seen[net]=true
-        local ent=entity(net); local spec=stage.enemies[i]
+        local ent=entity(net); local spec=stage.enemies[e.indices[i]]
         if not ent or GetEntityType(ent)~=1 or GetEntityModel(ent)~=joaat(spec.model) or NetworkGetEntityOwner(ent)~=src or GetEntityRoutingBucket(ent)~=e.bucket then return end
         for _,p in ipairs(GetPlayers()) do if GetPlayerPed(tonumber(p))==ent then return end end
         local pos=GetEntityCoords(ent)
         if ((pos.x-spec.at.x)^2+(pos.y-spec.at.y)^2)^0.5>12 or math.abs(pos.z-spec.at.z)>60 then return end
         if Entity(ent).state.hhEncounter then return end
-        slots[i]={id=net,model=joaat(spec.model),dead=false}
+        slots[i]={id=net,model=joaat(spec.model),dead=false,index=e.indices[i]}
     end
     for _,slot in ipairs(slots) do Entity(entity(slot.id)).state:set('hhEncounter',e.tag,true) end
     e.slots=slots; e.registered=true; e.lastNear=os.time()
@@ -56,13 +59,14 @@ end)
 -- RedM server health can be zero before a valid health sync. It must not be used as death evidence.
 RegisterNetEvent(HH.event..'encounterDeath',function(id,token,net)
     local src=source; local m=type(id)=='string' and S.missions[id]; local e=m and m.encounter
-    if not e or not e.registered or e.token~=token or type(net)~='number' or not m.registered or not m.run or m.run.finished or m.run.stage~=e.index-1 or not P.member(m,src) or not P.active(m,src) then return end
+    if not e or not e.registered or e.token~=token or type(net)~='number' or not m.registered or not m.run or m.run.finished or not O.open(m.def,m.run,e.index) or not P.member(m,src) or not P.active(m,src) then return end
     if GetPlayerRoutingBucket(src)~=e.bucket or not P.near(src,m.def.stages[e.index].at,150,true) then return end
     for _,slot in ipairs(e.slots) do
         if slot.id==net then
             if slot.dead then return end
             local ent=owned(e,slot)
             if not ent or NetworkGetEntityOwner(ent)~=src or GetEntityRoutingBucket(ent)~=e.bucket then return end
+            if m.def.graph and not S.RecordKill(m,e.index,slot.index) then return end
             slot.dead=true
             local count=0; for _,other in ipairs(e.slots) do if other.dead then count=count+1 end end
             HH.log(('Encounter %s: confirmed death %d/%d (net %d)'):format(id,count,#e.slots,net))
@@ -76,17 +80,22 @@ RegisterNetEvent(HH.event..'encounterFailed',function(id,token)
 end)
 function E.tick(m,advance)
     if not m.run then return end
-    local i=m.run.stage+1; local stage=m.def.stages[i]; local e=m.encounter; local now=os.time()
+    local i=m.run.stage+1
+    if m.def.graph then
+        i=nil; for j,s in ipairs(m.def.stages) do if s.kind=='encounter' and O.open(m.def,m.run,j) then i=j; break end end
+    end
+    local stage=i and m.def.stages[i]; local e=m.encounter; local now=os.time()
     if e then
         local old=m.def.stages[e.index]
         local close=nearby(m,old,150,e.bucket)
         if #close>0 then e.lastNear=now end
         if not e.registered then
-            if now>=e.deadline or not P.member(m,e.host) or not P.player(e.host) then HH.log('Encounter spawn expired; retrying'); clear(m); m.encounterRetry=now+5 end
+            if not O.open(m.def,m.run,e.index) or now>=e.deadline or not P.member(m,e.host) or not P.player(e.host) then HH.log('Encounter spawn expired; retrying'); clear(m); m.encounterRetry=now+5 end
             return
         end
-        if m.run.finished or i~=e.index then
+        if not O.open(m.def,m.run,e.index) or i~=e.index then
             -- Leave bodies in the world until the party has moved away; no instant disappearance.
+            for _,src in ipairs(P.online(m)) do TriggerClientEvent(HH.event..'encounterState',src,m.def.id,false) end
             if #close==0 then clear(m) end
             return
         end

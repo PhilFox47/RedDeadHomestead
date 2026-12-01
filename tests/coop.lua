@@ -41,7 +41,7 @@ function api:RegisterQuest(q) local d,e=Validate.Quest(q); assert(d,e); register
 function api:RegisterNPC(n) local d,e=Validate.NPC(n); assert(d,e); return true end
 function api:GetQuestState(s,q) return get(s,q) end
 function api:StartQuest(s,q) if get(s,q)~='available' then return false end; states[s..q]={state='active',progress={}}; TriggerEvent('rsg-npcdialog:server:questStarted',s,q); return true end
-function api:AddQuestProgress(s,q,o,n) local a=states[s..q]; if not a or a.state~='active' then return false end; for _,obj in ipairs(registered[q].objectives) do if not a.progress[obj.id] then if obj.id~=o then return false end; a.progress[o]=true; break end end; for _,obj in ipairs(registered[q].objectives) do if not a.progress[obj.id] then return true end end; a.state='ready'; return true end
+function api:AddQuestProgress(s,q,o,n) local a=states[s..q]; if not a or a.state~='active' then return false end; for _,obj in ipairs(registered[q].objectives) do if not a.progress[obj.id] then if obj.id==o then a.progress[o]=true; break elseif registered[q].ordered then return false end end end; for _,obj in ipairs(registered[q].objectives) do if not a.progress[obj.id] then return true end end; a.state='ready'; return true end
 function api:CompleteQuest(s,q) if get(s,q)~='ready' then return false end; states[s..q].state='completed'; paid[s]=(paid[s] or 0)+1; TriggerEvent('rsg-npcdialog:server:questCompleted',s,q); return true end
 dofile(rsg..'shared/config.lua'); dofile(rsg..'server/world.lua'); dofile(rsg..'server/validate.lua')
 dofile(base..'homestead-engine/server/posse.lua')
@@ -49,7 +49,7 @@ commands.hhposse(9,{'1','2'}); assert(#exp.GetPosseMembers()==0)
 commands.hhposse(0,{'1','2'}); assert(#exp.GetPosseMembers()==2)
 commands.hhposse(0,{'3'}); assert(exp.GetPosseMembers()[1]=='CID1')
 current='homestead-strawberry'
-for _,p in ipairs({'homestead-engine/shared/bootstrap.lua','homestead-strawberry/config.lua','homestead-strawberry/quests/a_late_wagon.lua','homestead-strawberry/quests/a_missing_payroll.lua','homestead-engine/server/storage.lua','homestead-engine/server/coop.lua','homestead-engine/server/runtime.lua','homestead-strawberry/server.lua'}) do dofile(base..p) end
+for _,p in ipairs({'homestead-engine/shared/bootstrap.lua','homestead-engine/shared/objectives.lua','homestead-strawberry/config.lua','homestead-strawberry/quests/a_late_wagon.lua','homestead-strawberry/quests/a_missing_payroll.lua','homestead-engine/server/storage.lua','homestead-engine/server/coop.lua','homestead-engine/server/runtime.lua','homestead-strawberry/server.lua'}) do dofile(base..p) end
 TriggerEvent('onResourceStart',current)
 local d=HHWagonMission; local q=d.questId; local m=HH.Server.missions[d.id]
 local function tick() local c=threads[2]; local ok,e=coroutine.resume(c); assert(ok,e) end
@@ -84,3 +84,40 @@ online[2]=true; pos[2]=vector3(9999,9999,0); tick(); assert(get(2,q3.id)=='activ
 pos[1]=d3.stages[2].at; actions.offline_start_advance_2(1); pos[1]=d3.finish; assert(conditions.offline_start_finish(1)); assert(api:CompleteQuest(1,q3.id)); assert(get(2,q3.id)=='completed' and paid[1]==2 and paid[2]==2); tick(); assert(paid[2]==2)
 local c=threads[1]; assert(coroutine.resume(c)); assert(coroutine.resume(c)); assert(client['homestead-engine:posseMarker'][1][1].name=='Player 2'); assert(not client['homestead-engine:posseMarker'][3]); online[2]=false; assert(coroutine.resume(c)); assert(client['homestead-engine:posseMarker'][1][1]==nil)
 print('PASS: offline from start, late join, online distant payout, map marker distribution and disconnect')
+-- The redesigned payroll is completable even if the encounter never registers.
+local O=HH.Objectives; local pay=HHPayrollMission; local pm=HH.Server.missions[pay.id]; local pq=pay.questId
+online[2]=true; pos[1]=pay.start; pos[2]=vector3(9999,9999,0)
+assert(conditions.hh_payroll_join(1)); assert(api:StartQuest(1,pq)); tick(); assert(get(2,pq)=='active')
+assert(#pm.quest.objectives==2 and pm.quest.objectives[1].id=='find_camp' and pm.quest.objectives[2].id=='recover_ledger')
+assert(not O.open(pay,pm.run,2) and not O.open(pay,pm.run,3))
+source=2; network[HH.event..'inspect'](pay.id,3); assert(not O.done(pay,pm.run,3))
+pos[1]=pay.stages[1].at; tick(); assert(O.done(pay,pm.run,1) and O.open(pay,pm.run,2) and O.open(pay,pm.run,3))
+assert(states['1'..pq].progress.find_camp and states['2'..pq].progress.find_camp and not states['1'..pq].progress.defeat_bandits)
+-- Outsider at crate cannot progress; partner can, independently of the first player.
+pos[3]=pay.stages[3].at; source=3; network[HH.event..'inspect'](pay.id,3); assert(not O.done(pay,pm.run,3))
+pos[1]=pay.finish; pos[2]=pay.stages[3].at; source=2; network[HH.event..'inspect'](pay.id,3)
+assert(O.ready(pay,pm.run) and O.open(pay,pm.run,2) and get(1,pq)=='ready' and get(2,pq)=='ready')
+-- No kills and no spawned enemies: still pays both, including offline partner.
+online[2]=false; assert(conditions.hh_payroll_finish(1)); assert(api:CompleteQuest(1,pq)); assert(pm.run.finished)
+assert(conditions.hh_payroll_defeat_bandits_zero(1) and not conditions.hh_payroll_defeat_bandits_full(1))
+assert(not HH.Server.RecordKill(pm,2,1)); assert(O.count(pay,pm.run,2)==0)
+local before=paid[2]; online[2]=true; tick(); tick(); assert(paid[2]==before+1 and get(2,pq)=='completed')
+assert(conditions.hh_payroll_defeat_bandits_zero(2))
+-- Fresh graph fixtures for partial and full combat; same data model and RSG validation.
+for _,killCount in ipairs({1,3}) do
+    local gd=copy(pay); gd.id='graph_'..killCount; gd.key=gd.id; gd.questId=gd.id; gd.prefix=gd.id
+    local gq=copy(pm.quest); gq.id=gd.questId; HH.Server.AddMission(gd,gq,{}); TriggerEvent('onResourceStart',current)
+    local gm=HH.Server.missions[gd.id]; pos[1]=gd.start; pos[2]=vector3(9999,9999,0)
+    assert(api:StartQuest(1,gq.id)); tick(); pos[1]=gd.stages[1].at; tick()
+    assert(O.open(gd,gm.run,2)); assert(HH.Server.RecordKill(gm,2,1)); assert(O.count(gd,gm.run,2)==1)
+    HH.Server.RecordKill(gm,2,1); assert(O.count(gd,gm.run,2)==1)
+    pos[2]=gd.stages[3].at; source=2; network[HH.event..'inspect'](gd.id,3); assert(O.ready(gd,gm.run))
+    for slot=2,killCount do assert(HH.Server.RecordKill(gm,2,slot)) end
+    local loaded=HH.Server.Storage.load(gd); assert(O.count(gd,loaded,2)==killCount and O.killed(gd,loaded,2,1))
+    pos[1]=gd.finish; assert(api:CompleteQuest(1,gq.id)); assert(gm.run.finished and O.count(gd,gm.run,2)==killCount)
+    assert(conditions[gd.prefix..'_defeat_bandits_'..(killCount==3 and 'full' or 'partial')](1))
+end
+local bad=copy(pay); bad.stages[1].after={'recover_ledger'}; assert(not pcall(HH.validate,bad),'cycle must fail')
+bad=copy(pay); bad.stages[3].after={'missing'}; assert(not pcall(HH.validate,bad),'unknown dependency must fail')
+bad=copy(pay); bad.stages[3].after={'defeat_bandits'}; assert(not pcall(HH.validate,bad),'required cannot depend on optional')
+print('PASS: graph discovery, parallel objectives, zero/partial/full outcomes, outsider rejection, persistence, offline reward, dependency validation')

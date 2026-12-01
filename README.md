@@ -2,7 +2,7 @@
 
 A cooperative PvE adventure for RedM and RSG Core. One shared frontier, a shared story, and independent players. Built for a small private household server, not a public roleplay economy.
 
-**Baseline:** Homestead Engine 0.1.3 + Valentine Content 0.3.2. Early development; live testing is essential.
+**Current version:** Homestead Engine 0.2.0 + Valentine Content 0.4.0. Offline verified; live playtest of 0.2.0 pending.
 
 ## What is here
 
@@ -31,9 +31,9 @@ ensure homestead-strawberry
 | Quest | Location | Gameplay |
 | --- | --- | --- |
 | A Late Wagon | Valentine | Investigate a wagon, find Nell, return to Amos. |
-| The Missing Payroll | Outside Valentine | Search an area, fight three bandits, recover a ledger, return to Amos. |
+| The Missing Payroll | Outside Valentine | Find a hidden camp, optionally defeat three bandits, recover a ledger, return to Amos. |
 
-Shared quest acceptance, progress and turn-in work even when posse members are apart. Offline members are synchronized on login. The current payroll quest is still linear; the optional combat redesign is planned for 0.2.0.
+Shared quest acceptance, progress and turn-in work even when posse members are apart. Offline members are synchronized on login. The payroll quest uses independent objectives with optional combat and three outcome dialogues. RSG displays the required objectives; the engine displays optional progress in a separate passive HUD. Use `/hhobjectives` to toggle it.
 
 ## Project documentation
 

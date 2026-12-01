@@ -33,9 +33,9 @@ local nell = {
 local pay=HHPayrollMission
 local payQ=pay.questId
 local payObjectives={}
-for _,stage in ipairs(pay.stages) do payObjectives[#payObjectives+1]={id=stage.objective,type='custom',label=stage.label,count=1} end
-local payQuest={id=payQ,name=pay.title,enabled=true,ordered=true,repeatable=false,autoComplete=false,
-    description='A ranch hand was robbed on the road southwest of Valentine. Search the marked area for a makeshift camp, deal with the thieves, recover the payroll ledger from their supplies, and return to Amos.',
+for _,stage in ipairs(pay.stages) do if stage.required~=false then payObjectives[#payObjectives+1]={id=stage.objective,type='custom',label=stage.label,count=HH.Objectives.total(stage)} end end
+local payQuest={id=payQ,name=pay.title,enabled=true,ordered=pay.journalOrdered==true,repeatable=false,autoComplete=false,
+    description='A ranch hand was robbed on the road southwest of Valentine. Find the camp in the marked area, recover the payroll ledger and return to Amos. Dealing with the bandits is optional.',
     objectives=payObjectives,reward={money={{type='cash',amount=18}}}}
 local function payState(state) return {quests={{id=payQ,state=state}}} end
 for _,node in pairs(amos.nodes) do
@@ -44,9 +44,16 @@ for _,node in pairs(amos.nodes) do
     table.insert(node.choices,1,{id='payroll_active',label='About that missing payroll...',next='payroll_active',requires=payState('active')})
 end
 amos.nodes.payroll_offer={text="A friend of mine was bringing the ranch wages into town when three men stopped him. He made it back, but they took the payroll book. Without it, nobody knows what they're owed. He saw the men heading southwest, toward the river. They had a canvas shelter and a crate with them. Think you could find the camp? Be careful. Those fellows aren't the talking kind.",choices={{id='accept_payroll',label='We will find the ledger.',startQuest=payQ,requires=req('hh_payroll_join'),next='payroll_accepted'},leave()}}
-amos.nodes.payroll_accepted={text="I'll mark the stretch of country he described. That's all I know, so you'll have to look around. The book should be in their supplies. Come back in one piece.",choices={leave()}}
+amos.nodes.payroll_accepted={text="I'll mark the stretch of country he described. That's all I know, so you'll have to look around. The book should be in their supplies. No need to fight if you can get it another way. Come back in one piece.",choices={leave()}}
 amos.nodes.payroll_active={text="Southwest of town, somewhere within that stretch of country on your map. Look for a small camp. Bring the ledger back, not the money. The ranchers can settle that themselves.",choices={leave()}}
-amos.nodes.payroll_ready={text="That's his book, all right. Now those men can be paid what they're owed. You did a good thing today.",choices={{id='handin_payroll',label='Here is the ledger.',turnInQuest=payQ,requires=req('hh_payroll_finish'),action='hh_payroll_finish_other',lock='show'},leave()}}
+amos.nodes.payroll_ready={text="That's his book, all right. Now those men can be paid what they're owed. You did a good thing today.",choices={{id='handin_payroll',label='Here is the ledger.',turnInQuest=payQ,requires=req('hh_payroll_finish'),action='hh_payroll_finish_other',next='payroll_result',lock='show'},leave()}}
+amos.nodes.payroll_result={text="That's his book, all right. Now those men can be paid what they're owed. What happened to the thieves?",choices={
+    {id='zero',label="I brought the book back. I can't tell you that any of them are dead.",next='payroll_zero',requires=req('hh_payroll_defeat_bandits_zero')},
+    {id='partial',label='Some of them fell. I cannot vouch for the rest.',next='payroll_partial',requires=req('hh_payroll_defeat_bandits_partial')},
+    {id='full',label='All three are dead.',next='payroll_full',requires=req('hh_payroll_defeat_bandits_full')},leave()}}
+amos.nodes.payroll_zero={text="The book's what matters. No need to spill more blood than a man has to. Much obliged.",choices={leave()}}
+amos.nodes.payroll_partial={text="Then there may still be trouble on that road. But you've done what I asked. Keep your eyes open out there.",choices={leave()}}
+amos.nodes.payroll_full={text="Guess those three won't be troubling the ranch hands again. You've done honest folk a kindness.",choices={leave()}}
 HH.Server.AddMission(D,quest,{amos,nell})
 HH.Server.AddMission(pay,payQuest,{})
 RegisterCommand('hhpayrollstatus',function(src) HH.Server.Status(src,pay.id) end,false)
