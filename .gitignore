@@ -1,0 +1,26 @@
+# Runtime/private server files; authored source and migrations are not ignored.
+.env
+.env.*
+!.env.example
+server.cfg
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.pem
+*.key
+*.zip
+*.7z
+*.tar.gz
+cache/
+data/
+txData/
+backups/
+dumps/
+*.local.lua
+*.local.cfg
+.DS_Store
+Thumbs.db

@@ -1,0 +1,25 @@
+# Changelog
+
+## Repository baseline — 2026-12-01
+
+Imported the Lua source of Engine 0.1.3 hotfix and Valentine Content 0.3.2 without gameplay changes. Added project documentation, guidelines and portable regression tests. No migration, no RSG source import.
+
+### Engine 0.1.3
+
+Encounter death hotfix. Replaced server-health-based death detection with deduplicated reports from the owning client (IsEntityDead), validated against the active encounter, membership, location, model, tag, routing bucket and network owner. Offline tested; live confirmation pending. Content unchanged.
+
+### Engine 0.1.2 / Content 0.3.2
+
+Added displaced search-radius markers, shared network encounters and decorated camps. The Missing Payroll added with three enemies and a ledger recovery. Basic live search, encounter and hand-in worked; premature combat completion was reported and fixed in 0.1.3.
+
+### Engine 0.1.1 / Content 0.3.1
+
+Persistent household posse, independent shared quest actions, offline synchronization and rewards, partner map markers, any/all/together participation. Owner reported successful live test.
+
+### Engine 0.1.0 / Content 0.3.0
+
+Extracted reusable modules from the working Valentine prototype; separated narrative definitions and added distance-based cosmetic cleanup.
+
+### Earlier prototypes
+
+A Late Wagon started in Strawberry, moved to Valentine, and established shared acceptance/progress/reward proof of concept. These older ZIPs are not included in this repository.
