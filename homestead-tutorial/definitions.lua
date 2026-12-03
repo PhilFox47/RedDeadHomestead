@@ -14,6 +14,19 @@ function HHBuildTutorial(config, lessons, host)
         blip={enabled=true,sprite=isDoctor and 'blip_shop_doctor' or 'blip_ambient_npc'}, start='hello', nodes=nodes,
     }
     nodes.hello={text=isDoctor and "Come in. I can explain how to care for injuries and what to do in an emergency." or "Welcome to Valentine. I'm Walter Whitmore, formerly of the railroad. What would you like to learn? Start with finding your bearings; then take the other lessons in any order. You can always ask for a reminder.",choices=menu}
+    local menus={foundations={},field={},industry={}}
+    if not isDoctor then
+        menu[#menu+1]={id='foundations',label='Getting Started',next='chapter_one'}
+        menu[#menu+1]={id='work',label='Making a Living',next='chapter_two'}
+        nodes.chapter_one={text="First learn the ways of town and trail. Pick a lesson.",choices=menus.foundations}
+        nodes.chapter_two={text="There's more than one way to earn your keep. Which trade interests you?",choices={
+            {id='field',label='Hunting, fishing and field work',next='work_field'},
+            {id='industry',label='Resources, farming and industry',next='work_industry'},
+            back('hello'),leave()
+        }}
+        nodes.work_field={text="These are the trades that keep a traveller moving and fed.",choices=menus.field}
+        nodes.work_industry={text="Work with the land and its resources. Some trades take time and an investment.",choices=menus.industry}
+    end
     for _,lesson in ipairs(lessons) do
       if (lesson.host or 'walter') == host then
         local id, qid = lesson.id, questId(lesson.id)
@@ -31,10 +44,13 @@ function HHBuildTutorial(config, lessons, host)
                 coords=config.bank,radius=config.bankRadius,blip=true,count=1}
         end
         quests[#quests+1]=quest
-        menu[#menu+1]={id=id,label=lesson.name,next=home}
+        local isWork=lesson.chapter==2
+        local parent=isDoctor and 'hello' or (isWork and 'work_'..lesson.group or 'chapter_one')
+        local destination=isDoctor and menu or (isWork and assert(menus[lesson.group]) or menus.foundations)
+        destination[#destination+1]={id=id,label=lesson.name,next=home}
         nodes[home]={text=lesson.intro..(id~='welcome' and '\n\n[Complete Welcome to Valentine to start this quest. Advice remains available.]' or ''),choices=choices}
-        choices[#choices+1]={id='accept',label='Start this tutorial.',startQuest=qid,next=accepted}
-        nodes[accepted]={text="Take your time. Read the journal for your objectives, try each exercise outside our conversation, and come back to tell me how it went. You can practice the lessons in any order.",choices={back(home),leave()}}
+        choices[#choices+1]={id='accept',label='Start this tutorial.',startQuest=qid,next=isWork and home or accepted}
+        if not isWork then nodes[accepted]={text="Take your time. Read the journal for your objectives, try each exercise outside our conversation, and come back to tell me how it went. You can practice the lessons in any order.",choices={back(home),leave()}} end
         for _,step in ipairs(lesson.steps) do
             local node=id..'_'..step.id
             choices[#choices+1]={id=step.id,label=step.title,next=node}
@@ -46,12 +62,16 @@ function HHBuildTutorial(config, lessons, host)
             }}
         end
         choices[#choices+1]={id='finish',label='I have completed the lesson.',turnInQuest=qid,next=finished}
-        choices[#choices+1]=back('hello')
+        choices[#choices+1]=back(parent)
         choices[#choices+1]=leave()
-        nodes[finished]={text=lesson.finish,choices={back('hello'),leave()}}
+        nodes[finished]={text=lesson.finish,choices={back(parent),leave()}}
       end
     end
     if not isDoctor then
+        for key,choices in pairs(menus) do
+            choices[#choices+1]=back(key=='foundations' and 'hello' or 'chapter_two')
+            choices[#choices+1]=leave()
+        end
         menu[#menu+1]={id='doctor_referral',label='Where can I find a doctor?',next='doctor_referral'}
         nodes.doctor_referral={text="Doctor Edwin Mercer keeps a practice in Valentine, near the sheriff's office. Look for the doctor's map marker. He'll explain how to manage wounds and what to do in an emergency.",choices={back('hello'),leave()}}
     end

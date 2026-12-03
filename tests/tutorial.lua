@@ -4,10 +4,11 @@ function vector3(x,y,z) return {x=x,y=y,z=z} end
 function vector4(x,y,z,w) return {x=x,y=y,z=z,w=w} end
 dofile('homestead-tutorial/config.lua')
 dofile('homestead-tutorial/lessons.lua')
+dofile('homestead-tutorial/chapter2.lua')
 dofile('homestead-tutorial/definitions.lua')
 local quests,walter=HHBuildTutorial(HHTutorialConfig,HHTutorialLessons,'walter')
 local med,doctor=HHBuildTutorial(HHTutorialConfig,HHTutorialLessons,'doctor')
-assert(#quests==6 and #med==1)
+assert(#quests==17 and #med==1)
 for _,q in ipairs(med) do quests[#quests+1]=q end
 local npcs={[walter.id]=walter,[doctor.id]=doctor}
 assert(walter.nodes[walter.start] and doctor.nodes[doctor.start] and walter.nodes.doctor_referral)
@@ -44,8 +45,9 @@ for _,q in ipairs(quests) do
 end
 local starts,finishes,count={},{},0
 for _,npc in pairs(npcs) do
+local npcCount=0
 for id,node in pairs(npc.nodes) do
-    count=count+1
+    count=count+1; npcCount=npcCount+1
     assert(#id<=50 and #node.text<=2000 and #node.choices<=9)
     local seen={}
     for _,c in ipairs(node.choices) do
@@ -56,7 +58,8 @@ for id,node in pairs(npc.nodes) do
         if c.turnInQuest then assert(ids[c.turnInQuest]); finishes[c.turnInQuest]=(finishes[c.turnInQuest] or 0)+1 end
     end
 end
+assert(npcCount<=100, npc.id..' exceeds upstream node limit')
 end
-assert(count<=200 and objectives==23 and visits==2)
+assert(count<=200 and objectives==56 and visits==2)
 for id in pairs(ids) do assert(starts[id]==1 and finishes[id]==1) end
 print(('Tutorial definitions: %d quests, %d objectives, %d nodes; OK'):format(#quests,objectives,count))

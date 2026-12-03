@@ -14,7 +14,7 @@ local function register()
         local ok,err=api:RegisterNPC(npc)
         assert(ok,npc.id..': '..tostring(err))
     end
-    print(('[%s] Registered %d individual tutorials, Walter Whitmore and Dr. Edwin Mercer (0.2.0)'):format(resource,#quests))
+    print(('[%s] Registered %d individual tutorials, Walter Whitmore and Dr. Edwin Mercer (0.3.0)'):format(resource,#quests))
 end
 
 AddEventHandler('onResourceStart',function(name)

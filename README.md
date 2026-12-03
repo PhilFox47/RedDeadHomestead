@@ -8,7 +8,7 @@ A cooperative PvE adventure for RedM and RSG Core. One shared frontier, a shared
 
 - `homestead-engine/` — reusable mission runtime, persistent posse, quest synchronization, world props, encounters, markers and developer tools.
 - `homestead-strawberry/` — the original content resource (now set in Valentine). The resource name is intentionally retained to preserve persisted quest data.
-- `homestead-tutorial/` — opt-in, individual onboarding quests (0.2.0); see [tutorial installation](homestead-tutorial/README.md).
+- `homestead-tutorial/` — opt-in, individual onboarding quests (0.3.0); see [tutorial installation](homestead-tutorial/README.md).
 - `docs/` — installation, architecture, quest design, testing and roadmap.
 - `tests/` — offline Lua regression tests with mocked RedM/RSG services and the original RSG quest validator (provided separately).
 
