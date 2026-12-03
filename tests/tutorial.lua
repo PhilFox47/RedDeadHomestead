@@ -5,8 +5,12 @@ function vector4(x,y,z,w) return {x=x,y=y,z=z,w=w} end
 dofile('homestead-tutorial/config.lua')
 dofile('homestead-tutorial/lessons.lua')
 dofile('homestead-tutorial/definitions.lua')
-local quests,npc=HHBuildTutorial(HHTutorialConfig,HHTutorialLessons)
-assert(#quests==4 and npc.nodes[npc.start])
+local quests,walter=HHBuildTutorial(HHTutorialConfig,HHTutorialLessons,'walter')
+local med,doctor=HHBuildTutorial(HHTutorialConfig,HHTutorialLessons,'doctor')
+assert(#quests==6 and #med==1)
+for _,q in ipairs(med) do quests[#quests+1]=q end
+local npcs={[walter.id]=walter,[doctor.id]=doctor}
+assert(walter.nodes[walter.start] and doctor.nodes[doctor.start] and walter.nodes.doctor_referral)
 local ids, objectives, visits = {},0,0
 for _,q in ipairs(quests) do
     assert(not ids[q.id] and #q.id<=50 and #q.description<=1000)
@@ -21,7 +25,9 @@ for _,q in ipairs(quests) do
         seen[o.id]=true
         objectives=objectives+1
         if o.type=='talk' then
-            assert(o.npc==npc.id and npc.nodes[o.node])
+            local npc=npcs[o.npc]
+            assert(npc and npc.nodes[o.node])
+            assert((q.id=='hh_tutorial_medicine_v1') == (npc.id==doctor.id))
             local found=false
             for _,c in ipairs(npc.nodes[o.node].choices) do
                 if c.id==o.choice then
@@ -37,6 +43,7 @@ for _,q in ipairs(quests) do
     end
 end
 local starts,finishes,count={},{},0
+for _,npc in pairs(npcs) do
 for id,node in pairs(npc.nodes) do
     count=count+1
     assert(#id<=50 and #node.text<=2000 and #node.choices<=9)
@@ -49,6 +56,7 @@ for id,node in pairs(npc.nodes) do
         if c.turnInQuest then assert(ids[c.turnInQuest]); finishes[c.turnInQuest]=(finishes[c.turnInQuest] or 0)+1 end
     end
 end
-assert(count<=100 and objectives==13 and visits==1)
+end
+assert(count<=200 and objectives==23 and visits==2)
 for id in pairs(ids) do assert(starts[id]==1 and finishes[id]==1) end
 print(('Tutorial definitions: %d quests, %d objectives, %d nodes; OK'):format(#quests,objectives,count))

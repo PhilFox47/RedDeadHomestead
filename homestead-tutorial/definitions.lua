@@ -1,18 +1,21 @@
 -- Pure definition builder: persistence, validation of replies and quest progress belong to rsg-npcdialog.
-function HHBuildTutorial(config, lessons)
-    local npcId = 'hh_tutorial_walter'
+function HHBuildTutorial(config, lessons, host)
+    host = host or 'walter'
+    local isDoctor = host == 'doctor'
+    local npcId = isDoctor and 'hh_tutorial_doctor' or 'hh_tutorial_walter'
     local function leave() return {id='leave',label='See you around.'} end
     local function back(node) return {id='back',label='Back to the lessons.',next=node} end
     local function state(id, s) return {quests={{id=id,state=s}}} end
     local function questId(id) return 'hh_tutorial_'..id..'_v1' end
     local nodes, quests, menu = {}, {}, {}
     local npc = {
-        id=npcId, name='Walter Whitmore', title='Retired Stationmaster',
-        model=config.model, coords=config.walter, enabled=true, distance=3.0,
-        blip={enabled=true,sprite='blip_ambient_npc'}, start='hello', nodes=nodes,
+        id=npcId, name=isDoctor and 'Dr. Edwin Mercer' or 'Walter Whitmore', title=isDoctor and 'Valentine Physician' or 'Retired Stationmaster',
+        model=isDoctor and config.doctorModel or config.model, coords=isDoctor and config.doctor or config.walter, enabled=true, distance=3.0,
+        blip={enabled=true,sprite=isDoctor and 'blip_shop_doctor' or 'blip_ambient_npc'}, start='hello', nodes=nodes,
     }
-    nodes.hello={text="Welcome to Valentine. I'm Walter Whitmore, formerly of the railroad. What would you like to learn? Start with finding your bearings; then take the other lessons in any order. You can always ask for a reminder.",choices=menu}
+    nodes.hello={text=isDoctor and "Come in. I can explain how to care for injuries and what to do in an emergency." or "Welcome to Valentine. I'm Walter Whitmore, formerly of the railroad. What would you like to learn? Start with finding your bearings; then take the other lessons in any order. You can always ask for a reminder.",choices=menu}
     for _,lesson in ipairs(lessons) do
+      if (lesson.host or 'walter') == host then
         local id, qid = lesson.id, questId(lesson.id)
         local home, accepted, finished = id..'_menu', id..'_accepted', id..'_finished'
         local objectives, choices = {}, {}
@@ -22,6 +25,10 @@ function HHBuildTutorial(config, lessons)
         if lesson.visit then
             objectives[#objectives+1]={id='orientation',type='visit',label='Visit the marked spot near Amos Reed',
                 coords=config.orientation,radius=config.orientationRadius,blip=true,count=1}
+        end
+        if lesson.bankVisit then
+            objectives[#objectives+1]={id='bank_visit',type='visit',label='Visit the Valentine bank',
+                coords=config.bank,radius=config.bankRadius,blip=true,count=1}
         end
         quests[#quests+1]=quest
         menu[#menu+1]={id=id,label=lesson.name,next=home}
@@ -42,6 +49,11 @@ function HHBuildTutorial(config, lessons)
         choices[#choices+1]=back('hello')
         choices[#choices+1]=leave()
         nodes[finished]={text=lesson.finish,choices={back('hello'),leave()}}
+      end
+    end
+    if not isDoctor then
+        menu[#menu+1]={id='doctor_referral',label='Where can I find a doctor?',next='doctor_referral'}
+        nodes.doctor_referral={text="Doctor Edwin Mercer keeps a practice in Valentine, near the sheriff's office. Look for the doctor's map marker. He'll explain how to manage wounds and what to do in an emergency.",choices={back('hello'),leave()}}
     end
     menu[#menu+1]=leave()
     return quests,npc

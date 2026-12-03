@@ -1,5 +1,9 @@
 # Changelog
 
+## Tutorial 0.2.0 — 2026-12-03
+
+Added A Penny Saved, Water for the Road and The Price of Living; permanent advice NPC Dr. Edwin Mercer with native quest dialogue, and Walter's referral. New bank visit and nine self-report objectives. Existing quest/objective IDs are unchanged. No treatment service, new pump, forced purchase, payout or RSG patch; local medicine and canteen configuration and NPC placement still need playtesting.
+
 ## Tutorial 0.1.0 — 2026-12-03
 
 Added opt-in Walter Whitmore onboarding with four per-character quests, native visit and self-reported practice objectives, and replayable advice. No changes to the existing engine or story content. NPC placement and live RSG integration require playtesting.

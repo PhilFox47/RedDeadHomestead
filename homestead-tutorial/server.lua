@@ -3,14 +3,18 @@ local resource=GetCurrentResourceName()
 local generation=0
 
 local function register()
-    local quests,npc=HHBuildTutorial(HHTutorialConfig,HHTutorialLessons)
+    local quests,walter=HHBuildTutorial(HHTutorialConfig,HHTutorialLessons,'walter')
+    local medicine,doctor=HHBuildTutorial(HHTutorialConfig,HHTutorialLessons,'doctor')
+    for _,quest in ipairs(medicine) do quests[#quests+1]=quest end
     for _,quest in ipairs(quests) do
         local ok,err=api:RegisterQuest(quest)
         assert(ok,quest.id..': '..tostring(err))
     end
-    local ok,err=api:RegisterNPC(npc)
-    assert(ok,npc.id..': '..tostring(err))
-    print(('[%s] Registered %d individual tutorials and Walter Whitmore (0.1.0)'):format(resource,#quests))
+    for _,npc in ipairs({walter,doctor}) do
+        local ok,err=api:RegisterNPC(npc)
+        assert(ok,npc.id..': '..tostring(err))
+    end
+    print(('[%s] Registered %d individual tutorials, Walter Whitmore and Dr. Edwin Mercer (0.2.0)'):format(resource,#quests))
 end
 
 AddEventHandler('onResourceStart',function(name)

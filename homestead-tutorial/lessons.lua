@@ -38,7 +38,7 @@ HHTutorialLessons = {
              confirm='I practiced organizing my inventory and hotbar.'},
             {id='consume', title='Food and drink', label='Eat or drink and check needs; report back',
              speech="Don't wait until you're ready to fall over. Stop for a meal or a drink when you need it.",
-             hint='Use a food or drink through its inventory action or an assigned hotbar slot. Check the relevant hunger/thirst indicator before and after. Use something you already own if possible. Wait until you actually need it rather than wasting supplies. Well and canteen mechanics are not covered yet.',
+             hint='Use a food or drink through its inventory action or an assigned hotbar slot. Check the relevant hunger/thirst indicator before and after. Use something you already own if possible. Wait until you actually need it rather than wasting supplies. The separate Water for the Road lesson covers canteens.',
              confirm='I used provisions and checked the needs indicator.'},
         }
     },
@@ -80,6 +80,66 @@ HHTutorialLessons = {
              speech="Try a different outfit before the next journey. Keep something familiar for when you want to change back.",
              hint='Use the available wardrobe options to change an owned garment or outfit. If the menu offers saving or loading outfits, try it; keep or restore your preferred clothes. Do not delete an outfit or buy anything just to complete the lesson.',
              confirm='I practiced changing or restoring my outfit.'},
+        }
+    },
+    {
+        id='banking', name='A Penny Saved', bankVisit=true,
+        intro="Carry every dollar you own and a thief can take your whole fortune in one evening. Try the bank instead.",
+        description='Visit the Valentine bank, inspect your account and learn deposits, withdrawals and branch banking. Report back to Walter. No minimum balance or transaction amount is required.',
+        finish="Keep a little cash for the road and put the rest somewhere safer. A loan is a promise, not a gift.",
+        steps={
+            {id='account',title='Your bank account',label='Inspect your branch account; report back',
+             speech="The bank can keep your savings. Ask about an account before you hand over your money.",
+             hint='Use the bank interaction shown at the counter. Inspect cash, branch balance and the account controls. Open an account only if needed; if a fee is shown, decide whether to pay it. Look for your home branch setting. RSG banking uses branch accounts, not necessarily one shared balance across every town.',
+             confirm='I inspected my account and the branch controls.'},
+            {id='transactions',title='Deposits and withdrawals',label='Practice or inspect deposits and withdrawals; report back',
+             speech="Put a small sum aside, then see how to get it back. No reason to gamble your whole purse on a lesson.",
+             hint='If affordable, deposit a small amount and withdraw it again. Check both balances and any displayed fees before accepting. If you have no spare money or a fee applies, inspect the controls without completing a transaction. No loan or transfer is required.',
+             confirm='I practiced or inspected both transaction controls.'},
+            {id='services',title='Other banking services',label='Review branch services and fees; report back',
+             speech="Read the terms before you sign anything. Interest has a habit of growing while a man sleeps.",
+             hint='If offered, inspect branch transfers, loans, transaction history and rented lockboxes. Transfers may move funds between your own branches; do not assume player-to-player payments are supported. Check fees and repayment terms. Do not borrow, rent or transfer money for this exercise.',
+             confirm='I reviewed the available banking services.'},
+        }
+    },
+    {
+        id='water', name='Water for the Road',
+        intro="A proper canteen is worth carrying. Find a pump before the dust dries your throat, and think twice before drinking from a muddy stream.",
+        description='Learn to obtain and refill a canteen, check its condition and drink safely. Try a working pump, or a supported water source and purification. If the supplies or water source are unavailable, return later.',
+        finish="Keep it filled and keep it clean. The road is long enough without a sick stomach.",
+        steps={
+            {id='canteen',title='Obtain a canteen',label='Inspect a usable canteen; report back',
+             speech="Look for a water flask at the general store. If you already carry one, all the better.",
+             hint='Look for a Canteen or Large Canteen in your inventory or shop. RSG 3.1.0 uses item metadata for remaining drinks. Inspect its fill bar or item details. If neither canteen is stocked, ask the server owner to configure a shop; do not buy duplicates.',
+             confirm='I inspected my canteen and its fill level.'},
+            {id='fill',title='Refill your canteen',label='Refill at a working water source; report back',
+             speech="A hand pump is the better choice. If you must draw from a river, make sure the water is fit to drink.",
+             hint='Dismount and use Left Alt targeting on a hand-operated water pump. Choose the canteen fill option if it appears. If you cannot find a pump, the RSG default allows holding G in shallow water; this may fill it with dirty water. If the prompt is absent, do not force it: local configuration or pump registration may be required. Check the fill level after filling.',
+             confirm='I successfully refilled my canteen.'},
+            {id='drink',title='Clean water and drinking',label='Check water quality and drink clean water; report back',
+             speech="Boil questionable water before you drink it. A little patience is cheaper than a visit to the doctor.",
+             hint='Use clean pump water, or if your canteen contains dirty water, look for the supported purification interaction at a campfire. Only drink once clean. Use the canteen from inventory and inspect remaining uses and thirst. If purification is unavailable, wait until you can refill safely. These options depend on the local configuration.',
+             confirm='I checked water quality and used clean water.'},
+        }
+    },
+    {
+        id='medicine', name='The Price of Living', host='doctor',
+        intro="Doctor Edwin Mercer, at your service. I see too many travellers who think a little blood and a broken bone are the same sort of trouble. Let me explain the difference before you find out the hard way.",
+        description='Speak to Doctor Mercer in Valentine about injuries, supplies and emergency care. Inspect your equipment and learn what to do if either traveller is hurt. No deliberate injury or death is required.',
+        finish="Carry dressings and a splint, and don't mistake a brave face for a sound constitution. Come back whenever you need a reminder.",
+        steps={
+            {id='condition',title='Recognising injuries',label='Inspect your condition and understand injuries; report back',
+             speech="A man can be standing upright and still be badly hurt. Pay attention to what your body tells you.",
+             hint='Inspect the HUD and any injury or player-information panel available on your server. Health loss and a reported body-part injury may be separate states. A bandage can restore health without clearing a fracture. Do not cause an injury just to test this.',
+             confirm='I inspected my condition and understand the distinction.'},
+            {id='supplies',title='Bandages and splints',label='Inspect medical supplies and their purpose; report back',
+             speech="Dressings for a wound, a splint for an injured limb. The general store stocks both. Carry what you can afford.",
+             hint='Inspect bandages and splints in the general store or your inventory. RSG Medic supports self-use bandages; a splint is for an applicable injury, not an ordinary health refill. Read the local item prompts. Use supplies only if actually needed; do not assume every bone injury is treatable by the same item.',
+             confirm='I inspected bandages and splints and understand when to use them.'},
+            {id='emergency',title='When someone goes down',label='Review emergency and hospital options; report back',
+             speech="If your companion goes down, call for help. There's no virtue in leaving a wounded friend in the dirt.",
+             hint='RSG Medic defaults: the death screen offers G to request help and E to respawn when the timer expires. If enabled and no medics are on duty, /automedic can summon an NPC rescue for a fee. The /medic field menu is for authorised on-duty medics, not ordinary players. Check the actual prompts, fees and server settings; do not deliberately die. This practice doctor gives advice only and does not heal or revive.',
+             confirm='I understand how to request help and respawn.'},
         }
     }
 }
