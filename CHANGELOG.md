@@ -1,5 +1,9 @@
 # Changelog
 
+## Tutorial 0.1.0 — 2026-12-03
+
+Added opt-in Walter Whitmore onboarding with four per-character quests, native visit and self-reported practice objectives, and replayable advice. No changes to the existing engine or story content. NPC placement and live RSG integration require playtesting.
+
 ## Repository baseline — 2026-12-01
 
 Imported the Lua source of Engine 0.1.3 hotfix and Valentine Content 0.3.2 without gameplay changes. Added project documentation, guidelines and portable regression tests. No migration, no RSG source import.
